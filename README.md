@@ -26,7 +26,6 @@ Portofolio ini adalah tempat saya mengumpulkan hasil kerja dan pembelajaran saya
 
 ## 📫 Kontak
 - 📧 Email: sayyidiqdam@email.com  
-- 💼 LinkedIn: [linkedin.com/in/username](https://linkedin.com/in/username)  
 - 🌐Instagram: @syydiqdm_  
 
 ---
