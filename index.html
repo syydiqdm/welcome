@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Selamat Datang - GASKAN</title>
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<style>
+* {margin:0; padding:0; box-sizing:border-box;}
+body {
+  font-family:'Poppins',sans-serif;
+  overflow:hidden;
+  color:#333;
+  transition:color 0.6s ease;
+}
+body.dark { color:#f1f1f1; }
+
+#particles {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  z-index:0;
+  background: linear-gradient(120deg,#f5f5f5,#e0e0e0);
+  background-size:300% 300%;
+  animation: gradientMove 12s ease infinite;
+}
+body.dark #particles {
+  background: linear-gradient(120deg,#0f0f0f,#1c1c1c,#2a2a2a);
+  background-size:300% 300%;
+  animation: gradientMove 12s ease infinite;
+}
+@keyframes gradientMove {0%{background-position:0% 50%;}50%{background-position:100% 50%;}100%{background-position:0% 50%;}}
+
+#welcome {
+  position:relative;
+  z-index:2;
+  width:100%;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:#88E788;
+  animation: fadeIn 2s ease forwards;
+}
+@keyframes fadeIn { from {opacity:0; transform:translateY(20px);} to {opacity:1; transform:translateY(0);} }
+
+#welcome h1 { font-size:3rem; margin-bottom:20px; }
+#welcome p { font-size:1.2rem; margin-bottom:40px; }
+
+.btn-enter {
+  padding:15px 35px;
+  font-size:1.2rem;
+  border:none;
+  border-radius:30px;
+  background: linear-gradient(135deg,#4facfe,#00f2fe);
+  color:white;
+  cursor:pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+.btn-enter:hover { transform: scale(1.1); box-shadow:0 0 20px #4facfe,0 0 40px #00f2fe; }
+
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<div id="welcome">
+  <h1>Selamat Datang di </h1>
+  <p>Halo, saya Sayyid, Web Developer & UI Designer</p>
+  <button class="btn-enter" id="enterBtn">Lanjut ke Website</button>
+</div>
+
+<script>
+// Dark mode mengikuti device
+const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+if(prefersDark.matches) document.body.classList.add('dark');
+
+// Partikel interaktif
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particlesArray = [];
+let mouse = {x:null, y:null};
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+window.addEventListener('mousemove', (e)=>{ mouse.x=e.x; mouse.y=e.y; });
+window.addEventListener('mouseout', ()=>{ mouse.x=null; mouse.y=null; });
+
+class Particle {
+  constructor(){
+    this.x = Math.random()*canvas.width;
+    this.y = Math.random()*canvas.height;
+    this.size = Math.random()*3+1;
+    this.speedX = (Math.random()-0.5)*1;
+    this.speedY = (Math.random()-0.5)*1;
+  }
+  update(){
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if(mouse.x && mouse.y){
+      let dx = mouse.x - this.x;
+      let dy = mouse.y - this.y;
+      let dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){ this.x-=dx/50; this.y-=dy/50; }
+    }
+    if(this.x<0||this.x>canvas.width) this.speedX*=-1;
+    if(this.y<0||this.y>canvas.height) this.speedY*=-1;
+  }
+  draw(){
+    const color = document.body.classList.contains('dark') ? 'rgba(136,231,136,0.3)' : 'rgba(136,231,136,0.7)';
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+function connectParticles(){
+  for(let a=0;a<particlesArray.length;a++){
+    for(let b=a;b<particlesArray.length;b++){
+      let dx = particlesArray[a].x-particlesArray[b].x;
+      let dy = particlesArray[a].y-particlesArray[b].y;
+      let dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist<120){
+        ctx.strokeStyle = document.body.classList.contains('dark') ? 'rgba(136,231,136,0.2)' : 'rgba(136,231,136,0.5)';
+        ctx.lineWidth=1;
+        ctx.beginPath();
+        ctx.moveTo(particlesArray[a].x,particlesArray[a].y);
+        ctx.lineTo(particlesArray[b].x,particlesArray[b].y);
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function init(){ particlesArray=[]; for(let i=0;i<100;i++) particlesArray.push(new Particle()); }
+function animate(){ ctx.clearRect(0,0,canvas.width,canvas.height); particlesArray.forEach(p=>{p.update();p.draw();}); connectParticles(); requestAnimationFrame(animate); }
+init(); animate();
+window.addEventListener('resize',()=>{ canvas.width=window.innerWidth; canvas.height=window.innerHeight; init(); });
+
+// Tombol masuk ke halaman utama
+document.getElementById('enterBtn').addEventListener('click', ()=>{
+  window.location.href = "https://syydiqdm.github.io/project-final/";
+});
+</script>
+</body>
+</html>
